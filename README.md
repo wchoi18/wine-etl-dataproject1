@@ -107,4 +107,21 @@ mkdir -p output
 sudo docker run --rm -v "$(pwd)/output:/app/output" ghcr.io/wchoi18/wine-etl:0.1.0
 ```
 
-All 6,497 records were processed successfully, and all three
+All 6,497 records were processed successfully, and all three output files remained available on the EC2 instance after the container exited.
+
+![EC2 execution and saved output](evidence/ec2-run.png)
+
+## Database Loading
+
+The pipeline also supports loading the summary into MongoDB Atlas using the `--database` flag. Connection settings are read from environment variables defined in `.env.example`.
+
+```bash
+docker run --rm --env-file .env -v "$(pwd)/output:/app/output" wine-etl:0.1.0 python pipeline.py --database
+```
+
+Use a dedicated collection because the `alcohol_summary` collection is synchronized with the current pipeline results. Live database execution was not tested.
+
+## Credits
+
+- Dataset: Cortez et al. (2009), UCI Wine Quality, https://doi.org/10.24432/C56S3T (CC BY 4.0).
+- Code licensed under the MIT License.

@@ -25,27 +25,39 @@ The `tests/fixtures/` directory contains eight synthetic records, including two 
 Build the Docker image:
 
 ```bash
-docker build -t wine-etl:0.1.0 .
+docker build -t wine-etl:0.1.1 .
 ```
 
 Run the pipeline:
 
 ```bash
 mkdir -p output
-docker run --rm -v "$(pwd)/output:/app/output" wine-etl:0.1.0
+docker run --rm -v "$(pwd)/output:/app/output" wine-etl:0.1.1
 ```
 
-No host Python dependencies or credentials are required for CSV processing.
+The sample datasets are bundled in the Docker image, so no additional downloads are required. No host Python dependencies or credentials are needed for CSV processing. The `pymongo` and `dnspython` dependencies listed in `requirements.txt` support the optional MongoDB loading step.
 
 ## Automated Tests
 
 Run the seven automated tests inside the container:
 
 ```bash
-docker run --rm wine-etl:0.1.0 python -m unittest discover -s tests -v
+docker run --rm wine-etl:0.1.1 python -m unittest discover -s tests -v
 ```
 
-All seven tests passed during local Docker execution.
+The tests cover:
+
+- Extraction and column normalization
+- Numeric conversion and aggregation
+- Missing and invalid data rejection
+- CSV loading
+- Complete pipeline execution using test fixtures
+- Complete pipeline execution using the full dataset
+- Non-finite measurement rejection
+
+All seven tests passed during local Docker execution using version `0.1.1`.
+
+Test results are available in [evidence/local-tests.txt](evidence/local-tests.txt).
 
 ## Output
 
@@ -77,7 +89,7 @@ The output files remain available after the container exits. Expected results ar
 
 The pipeline records the number of records read, accepted, rejected, and written, along with the number of summary rows and total execution time.
 
-Results from the AWS EC2 run:
+Results from the AWS EC2 run using version `0.1.0`:
 
 | Metric | Result |
 |---|---:|
@@ -88,18 +100,22 @@ Results from the AWS EC2 run:
 | Summary rows written | 13 |
 | Elapsed time | 0.154263 seconds |
 
+Execution time may vary depending on the environment. Version `0.1.1` produces the same cleaned records and summary results.
+
 ## GitHub Container Registry
 
-The Docker image is publicly available through GitHub Container Registry with the version tag `0.1.0`. The pipeline can be run without building the image locally.
+The Docker image is publicly available through GitHub Container Registry with the version tag `0.1.1`. The pipeline can be run without building the image locally.
 
 ```bash
 mkdir -p output
-docker run --rm -v "$(pwd)/output:/app/output" ghcr.io/wchoi18/wine-etl:0.1.0
+docker run --rm -v "$(pwd)/output:/app/output" ghcr.io/wchoi18/wine-etl:0.1.1
 ```
+
+Version `0.1.0` also remains available as the original release used for AWS EC2 execution.
 
 ## AWS EC2 Execution
 
-The pipeline was successfully executed on an AWS EC2 `t3.micro` instance running Amazon Linux 2023. The published Docker image was pulled directly from GHCR.
+The pipeline was successfully executed on an AWS EC2 `t3.micro` instance running Amazon Linux 2023 using version `0.1.0` from GHCR. Version `0.1.1` includes improved code documentation, validation readability, and automated tests without changing the cleaned data or summary results.
 
 ```bash
 sudo docker pull ghcr.io/wchoi18/wine-etl:0.1.0
@@ -113,13 +129,24 @@ All 6,497 records were processed successfully, and all three output files remain
 
 ## Database Loading
 
-The pipeline also supports loading the summary into MongoDB Atlas using the `--database` flag. Connection settings are read from environment variables defined in `.env.example`.
+The pipeline also supports loading the summary into MongoDB Atlas using the `--database` flag.
+
+Copy `.env.example` to `.env` and configure the MongoDB connection settings:
 
 ```bash
-docker run --rm --env-file .env -v "$(pwd)/output:/app/output" wine-etl:0.1.0 python pipeline.py --database
+cp .env.example .env
 ```
 
-Use a dedicated collection because the `alcohol_summary` collection is synchronized with the current pipeline results. Live database execution was not tested.
+Run the pipeline with database loading enabled:
+
+```bash
+mkdir -p output
+docker run --rm --env-file .env -v "$(pwd)/output:/app/output" wine-etl:0.1.1 python pipeline.py --database
+```
+
+Keep `.env` out of Git to protect database credentials. Use a dedicated collection because the `alcohol_summary` collection is synchronized with the current pipeline results and stale groups are removed.
+
+Live database execution was not tested.
 
 ## Credits
 

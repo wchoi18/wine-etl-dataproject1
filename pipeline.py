@@ -12,16 +12,28 @@ MEASUREMENTS = ('fixed_acidity', 'volatile_acidity', 'citric_acid', 'residual_su
 CLEAN_FIELDS = ('wine_type', *MEASUREMENTS, 'quality')
 SUMMARY_FIELDS = ('wine_type', 'quality', 'wine_count', 'mean_alcohol_pct')
 
+def normalize(name):
+    """Standardize a column name."""
+    return name.strip().lower().replace(' ', '_')
 
 def extract(path, wine_type):
     """Read semicolon-separated UCI-format data and attach its source type."""
     with Path(path).open(newline='', encoding='utf-8-sig') as source:
         reader = csv.DictReader(source, delimiter=';')
-        normalize = lambda name: name.strip().lower().replace(' ', '_')
         if not set(CLEAN_FIELDS[1:]) <= {normalize(n) for n in reader.fieldnames or []}:
             raise ValueError(f'Missing required columns in {path}')
         return [{**{normalize(k): v for k, v in row.items() if k is not None}, 'wine_type': wine_type} for row in reader]
 
+def _is_valid(kind, quality, values):
+    """Check that wine type, quality, and measurements are valid."""
+    return (
+        kind in ('red', 'white')
+        and 0 <= quality <= 10
+        and all(math.isfinite(v) and v >= 0 for v in values.values())
+        and 0 < values['alcohol'] <= 100
+        and 0 < values['ph'] <= 14
+        and values['density'] > 0
+    )
 
 def transform(rows):
     """Convert measurements to numbers, reject invalid rows, and aggregate."""
@@ -32,7 +44,7 @@ def transform(rows):
             kind = row['wine_type']
             quality = int(row['quality'])
             values = {k: float(row[k]) for k in MEASUREMENTS}
-            if kind not in ('red', 'white') or not 0 <= quality <= 10 or any(not math.isfinite(v) or v < 0 for v in values.values()) or not 0 < values['alcohol'] <= 100 or not 0 < values['ph'] <= 14 or values['density'] <= 0:
+            if not _is_valid(kind, quality, values):
                 raise ValueError('Invalid measurement')
         except (ValueError, TypeError, KeyError):
             rejected += 1
@@ -68,6 +80,7 @@ def load_database(rows):
 
 
 def run(input_dir, output_dir, database=False):
+    """Run the ETL pipeline, save output files, and report metrics."""
     start = time.perf_counter()
     rows = [row for kind in ('red', 'white') for row in extract(Path(input_dir)/f'winequality-{kind}.csv', kind)]
     cleaned, summary, rejected = transform(rows)

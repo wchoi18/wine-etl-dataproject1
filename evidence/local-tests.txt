@@ -1,22 +1,27 @@
-test_complete_pipeline (test_pipeline.PipelineTests.test_complete_pipeline) ... ok
-test_extraction (test_pipeline.PipelineTests.test_extraction) ... ok
-test_full_dataset (test_pipeline.PipelineTests.test_full_dataset) ... ok
-test_loading (test_pipeline.PipelineTests.test_loading) ... ok
-test_missing_and_invalid (test_pipeline.PipelineTests.test_missing_and_invalid) ... ok
-test_nonfinite (test_pipeline.PipelineTests.test_nonfinite) ... ok
-test_transformation (test_pipeline.PipelineTests.test_transformation) ... ok
+test_complete_pipeline (test_pipeline.PipelineTests.test_complete_pipeline)
+Process eight fixture records and compare the outputs to expected files. ... ok
+test_extraction (test_pipeline.PipelineTests.test_extraction)
+Check that the red CSV returns four rows with normalized columns. ... ok
+test_full_dataset (test_pipeline.PipelineTests.test_full_dataset)
+Process all 6497 records and verify the 13 summary groups and output files. ... ok
+test_loading (test_pipeline.PipelineTests.test_loading)
+Write a summary row to CSV and check that its contents match. ... ok
+test_missing_and_invalid (test_pipeline.PipelineTests.test_missing_and_invalid)
+Check that blank alcohol and quality 11 are rejected. ... ok
+test_nonfinite (test_pipeline.PipelineTests.test_nonfinite)
+Check that a row containing NaN alcohol is rejected. ... ok
+test_transformation (test_pipeline.PipelineTests.test_transformation)
+Check numeric conversion and average alcohol for the red wine fixture. ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.121s
-
-OK
+Ran 7 tests in 0.193s
 {
   "records_read": 8,
   "records_rejected": 2,
   "records_accepted": 6,
   "records_written": 6,
   "summary_rows_written": 4,
-  "elapsed_seconds": 0.000603
+  "elapsed_seconds": 0.00421
 }
 {
   "records_read": 6497,
@@ -24,5 +29,7 @@ OK
   "records_accepted": 6497,
   "records_written": 6497,
   "summary_rows_written": 13,
-  "elapsed_seconds": 0.113711
+  "elapsed_seconds": 0.168632
 }
+
+OK

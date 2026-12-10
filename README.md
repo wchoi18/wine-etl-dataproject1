@@ -24,7 +24,7 @@ Run all seven automated tests inside Docker:
 docker run --rm wine-etl:1.0.0 python -m unittest discover -s tests -v
 ```
 
-No host Python dependencies or credentials are needed for CSV processing. The image installs pinned dependencies for optional MongoDB loading. Output persists in the mounted host directory: `cleaned_wines.csv`, `alcohol_summary.csv`, and `metrics.json`. Metrics report read, rejected, accepted, cleaned records written, summary rows written and elapsed seconds. The sample expected files are in `expected/`.
+No host Python dependencies or credentials are needed for CSV processing. The image installs pinned dependencies for MongoDB support. Output persists in the mounted host directory: `cleaned_wines.csv`, `alcohol_summary.csv`, and `metrics.json`. Metrics report read, rejected, accepted, cleaned records written, summary rows written and elapsed seconds. The sample expected files are in `expected/`.
 
 Expected full-data summary (6,497 accepted, zero rejected, 13 groups):
 
@@ -44,6 +44,16 @@ Expected full-data summary (6,497 accepted, zero rejected, 13 groups):
 | white | 8 | 175 | 11.636 |
 | white | 9 | 5 | 12.18 |
 
-## Bonus
+## Database loading
 
-See [BONUS.md](BONUS.md) for metrics, GHCR, EC2 and optional MongoDB Atlas. No database credentials are needed for the default run. Local Python tests passed; Docker, cloud, registry and live database execution still require verification. Code is MIT licensed; initial implementation assisted by ChatGPT. Review and adapt before submission.
+The pipeline can also write the summary to MongoDB Atlas using the `--database` flag. Copy `.env.example` to `.env` and configure the connection URI for a dedicated database and collection. Keep `.env` out of Git.
+
+```bash
+docker run --rm --env-file .env -v "$(pwd)/output:/app/output" wine-etl:1.0.0 python pipeline.py --database
+```
+
+The database collection `alcohol_summary` is synchronized with the current summary; use a dedicated collection because stale groups are removed.
+
+## Credits
+
+Code is MIT licensed. Initial implementation assisted by ChatGPT. Local Python tests passed; Docker and live database execution have not yet been verified.

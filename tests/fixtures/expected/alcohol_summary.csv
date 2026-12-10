@@ -1,0 +1,5 @@
+wine_type,quality,wine_count,mean_alcohol_pct
+red,5,2,11.0
+red,6,1,11.0
+white,5,2,10.0
+white,7,1,13.0

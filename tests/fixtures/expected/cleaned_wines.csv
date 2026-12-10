@@ -1,0 +1,7 @@
+wine_type,fixed_acidity,volatile_acidity,citric_acid,residual_sugar,chlorides,free_sulfur_dioxide,total_sulfur_dioxide,density,ph,sulphates,alcohol,quality
+red,7.0,0.3,0.2,2.0,0.05,15.0,50.0,0.995,3.2,0.5,10.0,5
+red,7.0,0.3,0.2,2.0,0.05,15.0,50.0,0.995,3.2,0.5,12.0,5
+red,7.0,0.3,0.2,2.0,0.05,15.0,50.0,0.995,3.2,0.5,11.0,6
+white,7.0,0.3,0.2,2.0,0.05,15.0,50.0,0.995,3.2,0.5,9.0,5
+white,7.0,0.3,0.2,2.0,0.05,15.0,50.0,0.995,3.2,0.5,11.0,5
+white,7.0,0.3,0.2,2.0,0.05,15.0,50.0,0.995,3.2,0.5,13.0,7

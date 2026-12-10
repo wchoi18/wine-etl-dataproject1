@@ -1,0 +1,5 @@
+fixed acidity;volatile acidity;citric acid;residual sugar;chlorides;free sulfur dioxide;total sulfur dioxide;density;pH;sulphates;alcohol;quality
+7;0.3;0.2;2;0.05;15;50;0.995;3.2;0.5;10;5
+7;0.3;0.2;2;0.05;15;50;0.995;3.2;0.5;12;5
+7;0.3;0.2;2;0.05;15;50;0.995;3.2;0.5;11;6
+7;0.3;0.2;2;0.05;15;50;0.995;3.2;0.5;;6

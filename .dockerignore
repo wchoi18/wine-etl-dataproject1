@@ -1,0 +1,4 @@
+.git
+.env*
+output
+**/__pycache__

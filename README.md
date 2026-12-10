@@ -2,38 +2,67 @@
 
 This pipeline combines red and white Vinho Verde wine measurements and compares mean alcohol percentage by wine type and quality score. It standardizes column names, adds wine type, converts measurements to numeric values, rejects missing or invalid values, and aggregates valid rows. Identical measurements are retained because the source has no unique wine ID.
 
-## Data source and sample
+## Data Source
 
-UCI Wine Quality, Cortez et al. (2009), https://doi.org/10.24432/C56S3T (CC BY 4.0). Dataset: https://archive.ics.uci.edu/dataset/186/wine+quality. Both original CSV files are bundled in `data/` (1,599 red and 4,898 white observations), along with the original dataset documentation. No download is needed. The separate `tests/fixtures/` directory contains eight synthetic records, including two intentionally invalid rows, for repeatable tests.
+The data comes from the UCI Wine Quality dataset (Cortez et al., 2009).
+
+https://archive.ics.uci.edu/dataset/186/wine+quality
+
+Both original CSV files are included in `data/`, along with the original dataset documentation.
+
+- Red wine: 1,599 records
+- White wine: 4,898 records
+- Total: 6,497 records
+
+The `tests/fixtures/` directory contains eight synthetic records, including two intentionally invalid rows, for repeatable testing.
 
 ## Architecture
 
 ![ETL architecture](assets/architecture.svg)
 
-## Build and run (WSL/Linux)
+## Build and Run
+
+Build the Docker image:
 
 ```bash
-docker build -t wine-etl:1.0.0 .
+docker build -t wine-etl:0.1.0 .
+```
+
+Run the pipeline:
+
+```bash
 mkdir -p output
-docker run --rm -v "$(pwd)/output:/app/output" wine-etl:1.0.0
+docker run --rm -v "$(pwd)/output:/app/output" wine-etl:0.1.0
 ```
 
-Run all seven automated tests inside Docker:
+No host Python dependencies or credentials are required for CSV processing.
+
+## Automated Tests
+
+Run the seven automated tests inside the container:
 
 ```bash
-docker run --rm wine-etl:1.0.0 python -m unittest discover -s tests -v
+docker run --rm wine-etl:0.1.0 python -m unittest discover -s tests -v
 ```
 
-No host Python dependencies or credentials are needed for CSV processing. The image installs pinned dependencies for MongoDB support. Output persists in the mounted host directory: `cleaned_wines.csv`, `alcohol_summary.csv`, and `metrics.json`. Metrics report read, rejected, accepted, cleaned records written, summary rows written and elapsed seconds. The sample expected files are in `expected/`.
+All seven tests passed during local Docker execution.
 
-Expected full-data summary (6,497 accepted, zero rejected, 13 groups):
+## Output
+
+The pipeline writes three files to the mounted `output/` directory:
+
+- `cleaned_wines.csv`: Combined and cleaned wine measurements.
+- `alcohol_summary.csv`: Wine counts and mean alcohol percentage grouped by wine type and quality score.
+- `metrics.json`: Record counts and pipeline execution time.
+
+The output files remain available after the container exits. Expected results are included in `expected/`.
 
 | wine_type | quality | wine_count | mean_alcohol_pct |
 |---|---:|---:|---:|
 | red | 3 | 10 | 9.955 |
 | red | 4 | 53 | 10.265 |
-| red | 5 | 681 | 9.9 |
-| red | 6 | 638 | 10.63 |
+| red | 5 | 681 | 9.900 |
+| red | 6 | 638 | 10.630 |
 | red | 7 | 199 | 11.466 |
 | red | 8 | 18 | 12.094 |
 | white | 3 | 20 | 10.345 |
@@ -42,18 +71,40 @@ Expected full-data summary (6,497 accepted, zero rejected, 13 groups):
 | white | 6 | 2198 | 10.575 |
 | white | 7 | 880 | 11.368 |
 | white | 8 | 175 | 11.636 |
-| white | 9 | 5 | 12.18 |
+| white | 9 | 5 | 12.180 |
 
-## Database loading
+## Run Metrics
 
-The pipeline can also write the summary to MongoDB Atlas using the `--database` flag. Copy `.env.example` to `.env` and configure the connection URI for a dedicated database and collection. Keep `.env` out of Git.
+The pipeline records the number of records read, accepted, rejected, and written, along with the number of summary rows and total execution time.
+
+Results from the AWS EC2 run:
+
+| Metric | Result |
+|---|---:|
+| Records read | 6,497 |
+| Records accepted | 6,497 |
+| Records rejected | 0 |
+| Cleaned records written | 6,497 |
+| Summary rows written | 13 |
+| Elapsed time | 0.154263 seconds |
+
+## GitHub Container Registry
+
+The Docker image is publicly available through GitHub Container Registry with the version tag `0.1.0`. The pipeline can be run without building the image locally.
 
 ```bash
-docker run --rm --env-file .env -v "$(pwd)/output:/app/output" wine-etl:1.0.0 python pipeline.py --database
+mkdir -p output
+docker run --rm -v "$(pwd)/output:/app/output" ghcr.io/wchoi18/wine-etl:0.1.0
 ```
 
-The database collection `alcohol_summary` is synchronized with the current summary; use a dedicated collection because stale groups are removed.
+## AWS EC2 Execution
 
-## Credits
+The pipeline was successfully executed on an AWS EC2 `t3.micro` instance running Amazon Linux 2023. The published Docker image was pulled directly from GHCR.
 
-Code is MIT licensed. Initial implementation assisted by ChatGPT. Local Python tests passed; Docker and live database execution have not yet been verified.
+```bash
+sudo docker pull ghcr.io/wchoi18/wine-etl:0.1.0
+mkdir -p output
+sudo docker run --rm -v "$(pwd)/output:/app/output" ghcr.io/wchoi18/wine-etl:0.1.0
+```
+
+All 6,497 records were processed successfully, and all three
